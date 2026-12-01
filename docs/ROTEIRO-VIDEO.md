@@ -15,7 +15,9 @@ Duracao alvo: **9 a 10 minutos** (limite do edital: 10). Gravacao de tela com na
 
 ### Endpoints do cluster (troque `<ip>`)
 
-> No deploy de 01/12/2026, `<ip>` = **`54.189.177.46`** (o environment Postman já aponta para lá).
+> `<ip>` é o IP público impresso pelo `bootstrap.ps1` na sessão da gravação (muda a cada
+> recriação do cluster). No Postman, atualize o **Current Value** de `host` para
+> `http://<ip>` antes de rodar a coleção.
 
 | Servico | URL |
 |---|---|
