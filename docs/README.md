@@ -10,7 +10,7 @@
 | [c4/03-componentes-processing.mmd](./c4/03-componentes-processing.mmd) | C4 nivel 3 - processing-service |
 | [c4/04-implantacao.mmd](./c4/04-implantacao.mmd) | C4 - implantacao (Compose e k3s) |
 | [c4/05-codigo-outbox.mmd](./c4/05-codigo-outbox.mmd) | C4 nivel 4 (opcional) - outbox transacional |
-| [postman](./postman) | Colecao e environment do Postman |
+| [postman](./postman) | Colecao e environments do Postman (local e AWS) |
 | [ROTEIRO-VIDEO.md](./ROTEIRO-VIDEO.md) | Roteiro de gravacao da entrega |
 | [`../scripts`](../scripts) | Smoke test automatizado (bash e PowerShell) |
 
