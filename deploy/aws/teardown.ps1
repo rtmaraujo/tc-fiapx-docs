@@ -11,9 +11,24 @@ param(
 
 $ErrorActionPreference = 'Continue'
 
+# O AWS CLI v2 pode estar bloqueado pelo Controle de Aplicativo do Windows
+# (_awscrt.pyd). Nesse caso, usa o awscli instalado no Python do usuario.
+$awsCmd = 'aws'
+$awsArgs = @()
+$awsOk = $false
+try { $null = & aws --version 2>&1; $awsOk = ($LASTEXITCODE -eq 0) } catch { $awsOk = $false }
+if (-not $awsOk) {
+    try { $null = & py -m awscli --version 2>&1; $awsOk = ($LASTEXITCODE -eq 0) } catch { $awsOk = $false }
+    if (-not $awsOk) { throw 'AWS CLI indisponivel: nem aws nem py -m awscli responderam' }
+    $awsCmd = 'py'
+    $awsArgs = @('-m', 'awscli')
+    Write-Host '  aws v2 indisponivel; usando awscli via Python'
+}
+
 function Invoke-Aws {
     param([string[]]$Argumentos, [switch]$PermitirFalha)
-    $saida = & aws @Argumentos --region $Region 2>&1
+    $cmdArgs = @($awsArgs) + @($Argumentos) + @('--region', $Region)
+    $saida = & $awsCmd @cmdArgs 2>&1
     if ($LASTEXITCODE -ne 0) {
         if ($PermitirFalha) { return $null }
         throw "aws $($Argumentos -join ' ') falhou: $saida"
