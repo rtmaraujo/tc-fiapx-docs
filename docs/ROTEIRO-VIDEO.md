@@ -4,7 +4,7 @@ Duracao alvo: **9 a 10 minutos** (limite do edital: 10). Gravacao de tela com na
 
 ## Antes de gravar (checklist)
 
-- [ ] Cluster AWS no ar: `bootstrap.ps1` + `deploy.ps1` concluidos (12 pods `Running`, 2 jobs `Completed`)
+- [ ] Cluster AWS no ar: `bootstrap.ps1` + `deploy.ps1` concluidos (todos os pods `Running`, 2 jobs `Completed`)
 - [ ] Smoke test executado com sucesso nos ultimos 10 minutos
 - [ ] `sample.mp4` (8 s, gerado pelo `deploy/README.md`) e `video-invalido.mp4` na pasta de trabalho
 - [ ] Environment `FIAPX-Fase5.aws` selecionado no Postman, com `host` = IP do cluster
