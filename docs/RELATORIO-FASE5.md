@@ -188,7 +188,9 @@ O gate de **85%** de linhas e branches está no `jacoco-maven-plugin` e quebra o
 | CodeQL (`security-extended`) | Análise de segurança em PR, na `main` e semanal |
 | Dependabot | Atualização de dependências Maven e actions |
 
-O SonarCloud foi descartado: o token expirou e o step era sempre pulado. As ferramentas acima cobrem o mesmo terreno sem depender de conta externa.
+O SonarCloud foi descartado: a conta/token não está mais disponível e o step era sempre pulado. As ferramentas acima cobrem o mesmo terreno sem depender de conta externa.
+
+**Onde ver os resultados:** no GitHub, em **Actions → run da `main` → Artifacts** (`jacoco-report` e `spotbugs-report`), na run do workflow **CodeQL** e nos PRs do **Dependabot** (ou no `.github/dependabot.yml`). Não há URL de SonarCloud nesta entrega.
 
 ## 10. CI/CD e proteção da `main`
 

@@ -130,6 +130,19 @@ Mostrar no GitHub:
 - `.github/workflows/codeql.yml`: analise de seguranca.
 - Um PR mergeado: branch -> PR -> checks verdes -> squash merge (a `main` e protegida).
 
+**SonarCloud:** nao existe URL de SonarCloud nesta entrega. A conta/token nao esta mais
+disponivel e o step era sempre pulado; a substituicao esta documentada no relatorio
+(secao 9.2). Mostre as URLs reais:
+
+- CI e artefatos: `https://github.com/rtmaraujo/tc-fiapx-auth-service/actions`
+  (run da `main` -> **Artifacts**: `jacoco-report` e `spotbugs-report`).
+- CodeQL: `.github/workflows/codeql.yml` e a run verde em **Actions**.
+- Dependabot: mostre um PR do Dependabot ou o `.github/dependabot.yml`
+  (a pagina de alertas esta desabilitada; as atualizacoes versionadas estao configuradas).
+
+> Fala sugerida: "O SonarCloud nao esta mais disponivel; substitui por SpotBugs no build,
+> CodeQL e Dependabot no GitHub, com gate de 85% no JaCoCo. Sem depender de licenca externa."
+
 ## 8:40 - 9:30 | Kubernetes, deploy e encerramento
 
 Mostrar rapidamente:
