@@ -142,6 +142,17 @@ disponivel e o step era sempre pulado; a substituicao esta documentada no relato
 - Dependabot: mostre um PR do Dependabot ou o `.github/dependabot.yml`
   (a pagina de alertas esta desabilitada; as atualizacoes versionadas estao configuradas).
 
+**CodeQL — alertas:** a aba **Security -> Code scanning** esta com **0 alertas abertos**.
+Os 6 achados iniciais foram triados e dispensados com justificativa (visivel em
+**Dismissed**):
+
+- 2 x CSRF desabilitado (auth e video) -> falso positivo: API stateless com JWT no header
+  `Authorization`, sem cookies de sessao; clientes nao-browser.
+- 3 x log injection (auth e video) -> falso positivo: loga apenas `request.getRequestURI()`
+  (target cru, percent-encoded); o Tomcat rejeita CR/LF na request-line.
+- 1 x arquivo temporario (processing) -> risco aceito: `/tmp` e local ao container do pod,
+  non-root, sem outros usuarios, e o diretorio e removido no `finally`.
+
 > Fala sugerida: "O SonarCloud nao esta mais disponivel; substitui por SpotBugs no build,
 > CodeQL e Dependabot no GitHub, com gate de 85% no JaCoCo. Sem depender de licenca externa."
 

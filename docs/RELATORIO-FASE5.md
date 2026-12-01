@@ -192,6 +192,8 @@ O SonarCloud foi descartado: a conta/token não está mais disponível e o step 
 
 **Onde ver os resultados:** no GitHub, em **Actions → run da `main` → Artifacts** (`jacoco-report` e `spotbugs-report`), na run do workflow **CodeQL** e nos PRs do **Dependabot** (ou no `.github/dependabot.yml`). Não há URL de SonarCloud nesta entrega.
 
+**Triagem dos alertas do CodeQL (01/12/2026):** os 6 achados iniciais foram revisados e dispensados com justificativa. Dois de CSRF desabilitado são falso positivo para APIs stateless com JWT no header `Authorization` (sem cookies/sessão); três de log injection são falso positivo porque só é logado o `request.getRequestURI()` (target cru, percent-encoded, sem CR/LF); um de arquivo temporário é risco aceito porque o `/tmp` é local ao container do pod (non-root, sem outros usuários). A aba **Security → Code scanning** fica com **0 alertas abertos**.
+
 ## 10. CI/CD e proteção da `main`
 
 Cada serviço tem `.github/workflows/ci.yml`:
