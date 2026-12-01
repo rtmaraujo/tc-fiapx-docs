@@ -55,7 +55,9 @@ curl -X POST http://localhost:8082/api/videos \
   -F "arquivo=@video.mp4"
 ```
 
-Colecao Postman: `docs/postman/FIAPX-Fase5.postman_collection.json`.
+Colecao Postman: `docs/postman/FIAPX-Fase5.postman_collection.json`, com os environments
+`FIAPX-Fase5.local` (Compose) e `FIAPX-Fase5.aws` (cluster k3s; ajuste a variavel `host`
+com o IP publico).
 
 ### Smoke test automatizado
 

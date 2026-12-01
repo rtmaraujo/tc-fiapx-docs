@@ -39,6 +39,13 @@ powershell -ExecutionPolicy Bypass -File .\scripts\smoke-test.ps1 `
   -AuthUrl http://<ip> -VideoUrl http://<ip> -VideoPath .\sample.mp4
 ```
 
+### Postman
+
+Importe `docs/postman/FIAPX-Fase5.postman_collection.json` e selecione o environment
+`docs/postman/FIAPX-Fase5.aws.postman_environment.json`. Troque apenas a variavel `host`
+pelo IP publico (ex.: `http://54.191.216.112`): `authUrl` e `videoUrl` derivam dela e, no
+cluster, as duas APIs respondem na porta 80 pelo Traefik.
+
 ## Endpoints
 
 | Servico | URL |
