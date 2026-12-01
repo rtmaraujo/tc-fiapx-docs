@@ -15,6 +15,8 @@ Duracao alvo: **9 a 10 minutos** (limite do edital: 10). Gravacao de tela com na
 
 ### Endpoints do cluster (troque `<ip>`)
 
+> No deploy de 01/12/2026, `<ip>` = **`54.189.177.46`** (o environment Postman já aponta para lá).
+
 | Servico | URL |
 |---|---|
 | API auth | `http://<ip>/api/auth` |
