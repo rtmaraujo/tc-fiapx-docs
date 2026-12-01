@@ -2,6 +2,8 @@
 
 Reimplementacao em **Java 21 + Spring Boot 4** do hackathon FIAP X, originalmente escrito em Go. O fluxo e o mesmo: autenticar, enviar um video, processar os frames de forma assincrona e baixar um ZIP.
 
+**Entrega:** Marcos da Paz Araujo (RM370971) - grupo **Commit Sem Volta** - [relatorio em PDF](docs/RELATORIO-FASE5.pdf) - [dados da entrega](docs/marcos_araujo_rm370971.txt).
+
 ## Arquitetura em uma frase
 
 Tres microsservicos independentes (`auth`, `video`, `processing`) conversando por **Kafka**, com **PostgreSQL por servico**, **storage S3-compativel** para objetos, **outbox transacional**, consumidores idempotentes, notificacao de falha por e-mail e observabilidade com **Prometheus, Grafana e Zipkin**.
@@ -82,10 +84,12 @@ Todos exigem **85% de cobertura de linhas e branches** (JaCoCo).
 
 ## Documentacao
 
+- [`docs/RELATORIO-FASE5.md`](docs/RELATORIO-FASE5.md) ([PDF](docs/RELATORIO-FASE5.pdf)) - relatorio de entrega completo
+- [`docs/marcos_araujo_rm370971.txt`](docs/marcos_araujo_rm370971.txt) ([PDF](docs/marcos_araujo_rm370971.pdf)) - grupo, participante/RM, repositorios e video
 - [`docs/ARQUITETURA-FASE5.md`](docs/ARQUITETURA-FASE5.md) - visao completa, ADRs, banco, Kafka, seguranca, deploy e variaveis
 - [`docs/c4`](docs/c4) - diagramas C4 em Mermaid (contexto, conteineres, componentes, implantacao e outbox)
 - [`docs/ROTEIRO-VIDEO.md`](docs/ROTEIRO-VIDEO.md) - roteiro de demonstracao
-- [`docs/postman`](docs/postman) - colecao e environment
+- [`docs/postman`](docs/postman) - colecao e environments (local e AWS)
 
 ## Estrutura do diretorio
 
