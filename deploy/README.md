@@ -30,13 +30,32 @@ powershell -ExecutionPolicy Bypass -File .\deploy\deploy.ps1 -PublicIp <ip-publi
 ```
 
 O `deploy.ps1` cria os secrets (sem versionar credenciais), aplica a infraestrutura,
-espera os jobs de inicializacao (bancos, topicos, bucket) e os tres servicos.
+espera os jobs de inicializacao (bancos, topicos, bucket) e os tres servicos. O `-PublicIp`
+sobrescreve o IP usado nos endpoints impressos (no EC2 o node costuma reportar o IP interno).
 
 ## 3. Validar
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\smoke-test.ps1 `
   -AuthUrl http://<ip> -VideoUrl http://<ip> -VideoPath .\sample.mp4
+```
+
+### Video de teste
+
+Sem FFmpeg local, gere um `sample.mp4` de 8 segundos usando a propria imagem do
+`processing-service` (que ja traz o FFmpeg):
+
+```powershell
+docker run --rm --user root -v "${PWD}:/work" -w /work `
+  --entrypoint ffmpeg ghcr.io/rtmaraujo/tc-fiapx-processing-service:latest `
+  -y -f lavfi -i testsrc=size=1280x720:rate=30 -t 8 -pix_fmt yuv420p sample.mp4
+```
+
+Para o caminho de erro, renomeie qualquer arquivo para `.mp4` (o upload aceita pela
+extensao e o FFmpeg falha no processamento):
+
+```powershell
+Copy-Item .\README.md .\video-invalido.mp4
 ```
 
 ### Postman

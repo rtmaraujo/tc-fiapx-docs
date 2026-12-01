@@ -130,4 +130,4 @@ Write-Host "kubeconfig: $KubeConfigPath"
 Write-Host ''
 Write-Host 'Proximo passo:'
 Write-Host "  `$env:KUBECONFIG='$KubeConfigPath'"
-Write-Host '  powershell -ExecutionPolicy Bypass -File .\deploy\deploy.ps1'
+Write-Host "  powershell -ExecutionPolicy Bypass -File .\deploy\deploy.ps1 -PublicIp $ip"

@@ -141,6 +141,7 @@ $ip = Invoke-Kubectl @('get', 'nodes', '-o', 'jsonpath={.items[0].status.address
 if (-not $ip) {
     $ip = (Invoke-Kubectl @('get', 'nodes', '-o', 'jsonpath={.items[0].status.addresses[?(@.type=="InternalIP")].address}'))
 }
+if ($PublicIp) { $ip = $PublicIp }
 Write-Host ''
 Write-Host 'Endpoints:'
 Write-Host "  API (auth):   http://$ip/api/auth"

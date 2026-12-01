@@ -1,136 +1,180 @@
 # Roteiro do video - FIAP X Fase 5
 
-Duracao alvo: **8 a 12 minutos**. Formato sugerido: gravacao de tela com narracao.
+Duracao alvo: **9 a 10 minutos** (limite do edital: 10). Gravacao de tela com narracao.
 
 ## Antes de gravar (checklist)
 
-- [ ] `docker compose up --build -d` concluido e `docker compose ps` com todos os servicos saudaveis
-- [ ] Usuario de demonstracao criado (`maria@fiapx.com` / `senha1234`)
-- [ ] Arquivo `video.mp4` curto (10 a 30s) separado na area de trabalho
-- [ ] Postman aberto com a colecao FIAP X - Fase 5
-- [ ] Abas abertas: MailHog (8025), Grafana (3000), Zipkin (9411), SeaweedFS (8888)
-- [ ] Aba do GitHub com os quatro repositorios
-- [ ] Terminal com fonte legivel e sem dados sensiveis
+- [ ] Cluster AWS no ar: `bootstrap.ps1` + `deploy.ps1` concluidos (12 pods `Running`, 2 jobs `Completed`)
+- [ ] Smoke test executado com sucesso nos ultimos 10 minutos
+- [ ] `sample.mp4` (8 s, gerado pelo `deploy/README.md`) e `video-invalido.mp4` na pasta de trabalho
+- [ ] Environment `FIAPX-Fase5.aws` selecionado no Postman, com `host` = IP do cluster
+- [ ] Abas abertas: os 4 repositorios no GitHub, `docs/RELATORIO-FASE5.pdf`, `docs/ARQUITETURA-FASE5.md`, Postman, MailHog, Grafana, Prometheus, Zipkin e Filer
+- [ ] Terminal com fonte grande e **sem** variaveis `AWS_*`, tokens ou senhas visiveis
+- [ ] Microfone testado, notificacoes silenciadas, gravacao em 1080p
+- [ ] Cronometro/roteiro a vista (o corte tem que ficar abaixo de 10:00)
 
-## 0:00 - 1:00 | Abertura
+### Endpoints do cluster (troque `<ip>`)
 
-> "Este e o FIAP X da Fase 5. O objetivo e receber videos, processar os frames de forma assincrona e disponibilizar o resultado em ZIP. A implementacao original era em Go; nesta fase eu reimplementei em Java 21 com Spring Boot 4, seguindo a arquitetura de tres microsservicos da Fase 4."
+| Servico | URL |
+|---|---|
+| API auth | `http://<ip>/api/auth` |
+| API video | `http://<ip>/api/videos` |
+| Grafana | `http://<ip>:30300` (`admin` / `fiapx12345`) |
+| Prometheus | `http://<ip>:30090` |
+| Zipkin | `http://<ip>:30941` |
+| MailHog | `http://<ip>:30825` |
+| SeaweedFS Filer | `http://<ip>:30888` |
 
-Mostrar rapidamente a estrutura do diretorio e o `docker-compose.yml`.
+> Swagger/OpenAPI nao passa pelo Traefik (as rotas sao so `/api/auth` e `/api/videos`).
+> Para mostrar no video, rode em outro terminal:
+> `kubectl -n fiapx port-forward svc/tc-fiapx-auth-service 18081:8081` e abra
+> `http://localhost:18081/swagger-ui.html`. No Plano B local, use `localhost:8081`.
 
-## 1:00 - 2:30 | Arquitetura
+## 0:00 - 0:45 | Abertura e entrega
 
-Abrir `docs/ARQUITETURA-FASE5.md` e destacar:
-
-1. Tres servicos independentes: auth (8081), video (8082) e processing (8083).
-2. Kafka com tres topicos: `solicitado`, `processado` e `falha`.
-3. **Outbox transacional**: o video e o evento sao gravados na mesma transacao, evitando perda de pedidos em picos.
-4. **Idempotencia** pela tabela `evento_processado`.
-5. PostgreSQL com um banco por servico e Flyway.
-6. Storage S3-compativel (SeaweedFS no ambiente local) para os videos e ZIPs.
-7. Notificacao de falha por e-mail com retentativa.
-8. Prometheus, Grafana e Zipkin.
-
-Mostrar o diagrama de conteineres (`docs/c4/02-conteineres.mmd`).
-
-## 2:30 - 3:30 | Autenticacao
-
-No Postman, executar:
-
-1. `Registrar usuario` - mostrar 201 e o corpo.
-2. `Login` - mostrar o `accessToken` e explicar que o script salva o token na variavel de colecao.
-3. `Usuario autenticado` - mostrar 200 e o `role`.
-
-Falar: "A senha e armazenada com BCrypt custo 12. O token e HS256, issuer fiapx-auth, validade de 2 horas. O video-service valida o mesmo segredo e nao consulta o auth-service em cada requisicao."
-
-## 3:30 - 5:00 | Upload e processamento
-
-1. Executar `Upload de video` com o `video.mp4`.
-2. Mostrar `202 Accepted`, `Location` e `status = PENDENTE`.
-3. Abrir o Filer do SeaweedFS (http://localhost:8888) e mostrar o objeto em `videos/{usuarioId}/{videoId}/original.mp4`.
-4. Abrir o Kafka (opcional) ou os logs do processing-service:
-
-```bash
-docker compose logs -f processing-service
-```
-
-5. Explicar: "O `OutboxPublisher` publica o evento em ate 2 segundos. O processing-service baixa o video, roda `ffmpeg -vf fps=1`, compacta os frames e publica o resultado."
-
-## 5:00 - 6:00 | Status e download
-
-1. Executar `Consultar status` ate aparecer `CONCLUIDO`.
-2. Executar `Listar videos` e mostrar a paginacao e o filtro por status.
-3. Executar `Baixar ZIP dos frames` e salvar o arquivo.
-4. Abrir o ZIP e mostrar os arquivos `frame_00001.jpg`, `frame_00002.jpg`, etc.
-5. Explicar o isolamento por usuario: outro usuario recebe 404 para o mesmo id.
-
-## 6:00 - 7:00 | Falha e notificacao por e-mail
-
-Opcao A (natural): enviar um arquivo de video invalido renomeado para `.mp4`.
-
-```bash
-cp documento.pdf video-invalido.mp4
-```
-
-Fazer upload pelo Postman e acompanhar:
-
-1. `processing-service` publica `fiapx.video.falha`.
-2. `video-service` marca `ERRO` e grava a notificacao.
-3. Abrir o MailHog (http://localhost:8025) e mostrar o e-mail com motivo e identificador.
-4. Mostrar `GET /api/videos?status=ERRO`.
-
-Falar: "A notificacao fica persistida em uma tabela e e reenviada com retentativa, entao uma indisponibilidade momentanea do SMTP nao perde o aviso."
-
-## 7:00 - 8:00 | Observabilidade
-
-1. Grafana -> dashboard "FIAP X - Visao geral": requisicoes por segundo, latencia p95, erros, lag do Kafka, heap e threads.
-2. Zipkin: mostrar um trace do upload atravessando os servicos.
-3. Prometheus: executar uma query simples, por exemplo `http_server_requests_seconds_count{application="tc-fiapx-video-service"}`.
-
-## 8:00 - 9:00 | Testes e qualidade
-
-No terminal:
-
-```bash
-cd tc-fiapx-auth-service && mvn -B verify
-cd ../tc-fiapx-video-service && mvn -B verify
-cd ../tc-fiapx-processing-service && mvn -B verify
-```
-
-Mostrar o resumo: **37 + 104 + 48 testes**, todos verdes, e a mensagem `All coverage checks have been met` (85% de linhas e branches).
-
-Mostrar o workflow `.github/workflows/ci.yml`: build, testes, JaCoCo 85%, SpotBugs e build da imagem Docker; e o `codeql.yml` com a analise de seguranca no GitHub.
-
-## 9:00 - 10:00 | Kubernetes e CI/CD
+> "Este e o FIAP X da Fase 5. O projeto recebe videos, processa os frames de forma
+> assincrona e devolve um ZIP. A versao original era em Go; nesta fase eu reimplementei
+> em Java 21 com Spring Boot 4.1.2, em tres microsservicos."
 
 Mostrar rapidamente:
+
+1. Seu nome/RM e o grupo: **Marcos da Paz Araujo - RM370971 - Commit Sem Volta**.
+2. Os quatro repositorios no GitHub (tres servicos + docs).
+3. O PDF da entrega (`docs/RELATORIO-FASE5.pdf`) e a pasta `docs/`.
+
+## 0:45 - 2:15 | Arquitetura
+
+Abrir `docs/ARQUITETURA-FASE5.md` e o diagrama C4 de conteineres
+(`docs/c4/02-conteineres.mmd`) e destacar:
+
+1. Tres servicos independentes: auth (8081), video (8082) e processing (8083).
+2. Kafka com tres topicos: `fiapx.video.solicitado`, `processado` e `falha`.
+3. **Outbox transacional**: video e evento gravados na mesma transacao, sem perder pedido em picos.
+4. **Idempotencia** pela tabela `evento_processado`; **retry + DLT** nos consumidores.
+5. PostgreSQL com um banco por servico e migracoes Flyway.
+6. Storage S3-compativel (SeaweedFS) para o video original e o ZIP.
+7. Notificacao de falha por e-mail com retentativa (MailHog no laboratorio).
+8. Prometheus, Grafana e Zipkin para metricas, dashboards e tracing.
+9. Escala: 3 particoes por topico, replicas e HPA (2..10 no processing).
+
+## 2:15 - 3:10 | Autenticacao
+
+No Postman:
+
+1. `Registrar usuario` -> mostrar **201** e o corpo.
+2. `Login` -> mostrar o `accessToken` e explicar que a colecao salva o token.
+3. `Usuario autenticado` -> mostrar **200** e o `role`.
+
+Falar: "A senha usa BCrypt custo 12. O token e HS256, issuer fiapx-auth, validade de 2
+horas. O video-service valida o mesmo segredo e nao chama o auth a cada requisicao."
+
+## 3:10 - 4:40 | Upload e processamento
+
+1. Executar `Upload de video` com `sample.mp4`.
+2. Mostrar **202 Accepted**, o header `Location` e `status = PENDENTE`.
+3. Abrir o Filer (`http://<ip>:30888`) e mostrar o objeto em
+   `videos/{usuarioId}/{videoId}/original.mp4`.
+4. Mostrar os logs do processing:
+
+```powershell
+kubectl -n fiapx logs -l app=tc-fiapx-processing-service --tail=30 -f
+```
+
+5. Explicar: "O upload e streaming (ate 500 MB) direto para o S3. O `OutboxPublisher`
+   publica em ate 2 s. O processing baixa o video, roda `ffmpeg -vf fps=1`, compacta os
+   frames e publica o resultado."
+
+## 4:40 - 5:40 | Status, listagem e download
+
+1. `Consultar status` ate `CONCLUIDO` (no cluster leva ~2 s para um video de 8 s).
+2. `Listar videos` -> mostrar paginacao e filtro por status.
+3. `Baixar ZIP dos frames` -> abrir o ZIP e mostrar `frame_00001.jpg`, `frame_00002.jpg`, ...
+4. Explicar o isolamento: outro usuario recebe **404** para o mesmo id.
+5. Comentar o download em streaming (`Content-Disposition` e `Content-Length`).
+
+## 5:40 - 6:40 | Falha e notificacao por e-mail
+
+1. Fazer upload de `video-invalido.mp4` (um README/PDF renomeado).
+2. Mostrar o status virando `ERRO`.
+3. Abrir o MailHog (`http://<ip>:30825`) e mostrar o e-mail com motivo e identificador.
+4. Mostrar `GET /api/videos?status=ERRO`.
+
+Falar: "A notificacao fica persistida e o scheduler reenvia com ate 5 tentativas; uma
+indisponibilidade momentanea do SMTP nao perde o aviso."
+
+## 6:40 - 7:40 | Observabilidade
+
+1. Grafana -> dashboard "FIAP X - Visao geral": RPS, latencia p95, 4xx/5xx, heap, threads.
+2. Zipkin (`http://<ip>:30941`) -> um trace do upload atravessando os servicos.
+3. Prometheus (`http://<ip>:30090`) -> `Status > Targets` com os 4 targets `UP` e uma query
+   simples, por exemplo `http_server_requests_seconds_count{application="tc-fiapx-video-service"}`.
+
+## 7:40 - 8:40 | Testes, qualidade e CI/CD
+
+Mostre o resultado ja rodado (nao rode ao vivo: leva minutos):
+
+```powershell
+cd tc-fiapx-auth-service       ; mvn -B verify
+cd ..\tc-fiapx-video-service   ; mvn -B verify
+cd ..\tc-fiapx-processing-service ; mvn -B verify
+```
+
+Mostrar o resumo: **37 + 104 + 48 = 189 testes**, cobertura de linhas **89,4% / 95,0% /
+90,8%** (branches 95,0% / 98,2% / 100%), gate de **85%** no JaCoCo e **SpotBugs** sem achados.
+
+Mostrar no GitHub:
+
+- `.github/workflows/ci.yml`: build, testes, cobertura, SpotBugs, imagem Docker e push no GHCR.
+- `.github/workflows/codeql.yml`: analise de seguranca.
+- Um PR mergeado: branch -> PR -> checks verdes -> squash merge (a `main` e protegida).
+
+## 8:40 - 9:30 | Kubernetes, deploy e encerramento
+
+Mostrar rapidamente:
+
+```powershell
+kubectl -n fiapx get pods -o wide
+kubectl -n fiapx get hpa
+kubectl -n fiapx get jobs
+```
 
 - `k8s/deployment.yaml` com probes, resources e securityContext.
 - `k8s/hpa.yaml` com 2..10 replicas no processing.
 - `k8s/ingressroute.yaml` com `/api/auth` e `/api/videos`.
 
-Falar: "O deploy na AWS Academy esta preparado nos manifests e no workflow, mas depende de credenciais e cluster ativos no momento da gravacao. Localmente tudo roda via Docker Compose."
+Fechar retomando os requisitos: processa varios videos em paralelo, nao perde pedidos em
+picos, autenticacao usuario/senha, listagem por usuario, e-mail de erro, persistencia,
+escalabilidade, testes, CI/CD, Docker/Kubernetes, Kafka, PostgreSQL + storage S3,
+Prometheus/Grafana e documentacao C4.
 
-## 10:00 - 11:00 | Encerramento
+> "O projeto original em Go foi preservado em `legacy/projeto-fiapx`. A versao Java esta
+> em quatro repositorios: tres servicos e o repositorio de documentacao e infraestrutura.
+> O relatorio completo e os dados da entrega estao em `docs/`."
 
-Retomar os requisitos:
+## Depois de gravar
 
-- processa varios videos em paralelo (particoes + replicas);
-- nao perde pedidos em picos (outbox);
-- autenticacao usuario/senha (JWT + BCrypt);
-- listagem por usuario;
-- notificacao de erro por e-mail;
-- persistencia, escalabilidade, testes, CI/CD, Docker/Kubernetes, Kafka, PostgreSQL + storage S3, Prometheus + Grafana;
-- documentacao com C4 e scripts.
+1. Publicar no YouTube como **nao listado** e copiar o link.
+2. Atualizar a linha do video em `docs/marcos_araujo_rm370971.txt`.
+3. Rodar `py docs/build-pdf.py` e conferir `docs/marcos_araujo_rm370971.pdf`.
+4. Abrir PR no repo docs, aguardar e mergear (a `main` e protegida).
+5. Rodar `deploy/aws/teardown.ps1` e conferir que nao sobrou instancia/volume/SG/key pair.
 
-> "O projeto original em Go foi preservado em `legacy/projeto-fiapx` como referencia. A versao Java esta organizada em quatro repositorios: tres servicos e o repositorio de documentacao e infraestrutura."
-
-## Plano B
+## Plano B (ambiente local)
 
 | Problema | Alternativa |
 |---|---|
-| Docker sem recursos | Aumentar memoria do Docker Desktop ou gravar apenas auth + video + infra |
-| FFmpeg lento | Usar video de 10s |
+| Cluster AWS fora ou sem credencial | `docker compose up --build -d` e usar `localhost` (8081/8082/3000/8025/9411/8888) |
+| Docker sem recursos | Aumentar memoria do Docker Desktop ou gravar so auth + video + infra |
+| FFmpeg lento | Usar `sample.mp4` de 8 a 10 s |
 | SMTP indisponivel | Mostrar a linha em `notificacao` e o log do scheduler |
-| Cluster AWS fora | Mostrar manifests e explicar que o deploy esta condicionado as credenciais |
-| Kafka sem topicos | Rodar `docker compose up kafka-init` e aguardar |
+| Kafka sem topicos | `docker compose up kafka-init` e aguardar |
+| Upload grande | Demonstrar com `sample.mp4`; o limite de 500 MB fica na explicacao |
+
+## Checklist final do video
+
+- [ ] Duracao abaixo de 10:00
+- [ ] Audio limpo e tela legivel (1080p)
+- [ ] Mostrou documentacao, arquitetura e o fluxo funcionando
+- [ ] Mostrou nome/RM e os quatro repositorios
+- [ ] Nenhum segredo, token ou credencial apareceu
+- [ ] Link publicado e gravado no `marcos_araujo_rm370971.txt` + PDF regenerado
