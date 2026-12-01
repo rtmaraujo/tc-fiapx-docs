@@ -1,0 +1,17 @@
+Nome do grupo: Commit Sem Volta
+
+Participantes e usernames no Discord:
+Marcos da Paz Araujo - RM370971 - _marcosaraujo
+
+
+Links dos repositórios:
+https://github.com/rtmaraujo/tc-fiapx-auth-service
+https://github.com/rtmaraujo/tc-fiapx-video-service
+https://github.com/rtmaraujo/tc-fiapx-processing-service
+
+Documentação e relatório:
+https://github.com/rtmaraujo/tc-fiapx-docs
+
+
+Vídeo de Demonstração:
+a gravar (o link será publicado após a gravação)

@@ -2,6 +2,8 @@
 
 | Documento | Descricao |
 |---|---|
+| [RELATORIO-FASE5.md](./RELATORIO-FASE5.md) ([PDF](./RELATORIO-FASE5.pdf)) | Relatorio de entrega: requisitos, arquitetura, testes, CI/CD, deploy, evidencias e conclusao |
+| [marcos_araujo_rm370971.txt](./marcos_araujo_rm370971.txt) ([PDF](./marcos_araujo_rm370971.pdf)) | Dados da entrega: grupo, participante/RM, repositorios e video |
 | [ARQUITETURA-FASE5.md](./ARQUITETURA-FASE5.md) | Arquitetura completa: requisitos, ADRs, C4, banco, Kafka, seguranca, deploy e operacao |
 | [c4/01-contexto.mmd](./c4/01-contexto.mmd) | C4 nivel 1 - contexto |
 | [c4/02-conteineres.mmd](./c4/02-conteineres.mmd) | C4 nivel 2 - conteineres |
@@ -12,6 +14,7 @@
 | [c4/05-codigo-outbox.mmd](./c4/05-codigo-outbox.mmd) | C4 nivel 4 (opcional) - outbox transacional |
 | [postman](./postman) | Colecao e environments do Postman (local e AWS) |
 | [ROTEIRO-VIDEO.md](./ROTEIRO-VIDEO.md) | Roteiro de gravacao da entrega |
+| [build-pdf.py](./build-pdf.py) | Gera o relatorio e os dados da entrega em PDF (Markdown + Edge) |
 | [`../scripts`](../scripts) | Smoke test automatizado (bash e PowerShell) |
 
 ## Como renderizar os diagramas
