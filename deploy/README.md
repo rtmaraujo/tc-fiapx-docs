@@ -7,6 +7,9 @@ Infraestrutura de demonstracao: uma instancia EC2 com k3s rodando a stack comple
 
 - AWS CLI v2 configurado com as credenciais temporarias do AWS Academy
   (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`).
+  Se o AWS CLI v2 estiver bloqueado pelo Controle de Aplicativo do Windows (falha do
+  `_awscrt.pyd`), os scripts detectam e usam automaticamente o `awscli` instalado no
+  Python (`py -m awscli`). Alternativa: `py -m pip install --user awscli`.
 - `ssh`, `scp` e `kubectl` no PATH.
 - Imagens publicadas no GHCR (`ghcr.io/rtmaraujo/tc-fiapx-*:latest`), o que acontece
   no pipeline da `main` ou via `workflow_dispatch`.
