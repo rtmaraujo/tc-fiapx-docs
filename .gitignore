@@ -24,6 +24,7 @@ projeto-fiapx.zip
 
 # Videos de teste do smoke test
 sample.mp4
+video-invalido.mp4
 
 # Artefatos de build do PDF (o PDF final e versionado)
 docs/_*.html
