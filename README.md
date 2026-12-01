@@ -110,7 +110,8 @@ fase-5/
 - Infra local via Docker Compose pronta.
 - Manifests Kubernetes, imagens no GHCR e deploy em k3s (AWS Academy) automatizados em `deploy/`.
 - Pipelines de CI em todos os repositorios; `main` protegida e alteracoes somente via pull request.
-- Deploy ativo enquanto durar a sessao do AWS Academy (credenciais temporarias).
+- Deploy completo validado na AWS Academy em 17/11/2026; o cluster e derrubado ao final e pode ser recriado com `deploy/aws/bootstrap.ps1` + `deploy/deploy.ps1`.
+- Relatorio da entrega e dados do participante em `docs/` (Markdown e PDF).
 
 ## Publicacao no GitHub
 

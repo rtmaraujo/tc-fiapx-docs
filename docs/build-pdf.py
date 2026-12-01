@@ -2,7 +2,9 @@
 Gera os PDFs da entrega da Fase 5 a partir do Markdown e dos dados em texto.
 
 Uso:
-    py docs/build-pdf.py
+    py docs/build-pdf.py              # gera os dois PDFs
+    py docs/build-pdf.py --relatorio  # so o relatorio
+    py docs/build-pdf.py --dados      # so os dados da entrega
 
 Requisitos: `markdown` (pip install markdown), Microsoft Edge e, para os
 diagramas Mermaid, Node/npx (o pacote @mermaid-js/mermaid-cli e baixado sob
@@ -14,6 +16,7 @@ Saidas:
 """
 
 from pathlib import Path
+import argparse
 import html
 import os
 import re
@@ -288,23 +291,31 @@ def gerar_pdf(documento: Path, destino: Path) -> None:
 
 
 def main() -> int:
-    texto = ORIGEM.read_text(encoding="utf-8-sig")
+    parser = argparse.ArgumentParser(description="Gera os PDFs da entrega da Fase 5.")
+    parser.add_argument("--relatorio", action="store_true", help="gera apenas o relatorio")
+    parser.add_argument("--dados", action="store_true", help="gera apenas os dados da entrega")
+    args = parser.parse_args()
+    gerar_relatorio = args.relatorio or not args.dados
+    gerar_dados = args.dados or not args.relatorio
 
-    # O titulo H1 do markdown vira a capa, entao removemos a primeira linha H1.
-    linhas = texto.splitlines()
-    if linhas and linhas[0].startswith("# "):
-        linhas = linhas[1:]
-    corpo_md = "\n".join(linhas).lstrip()
+    if gerar_relatorio:
+        texto = ORIGEM.read_text(encoding="utf-8-sig")
 
-    corpo = markdown.markdown(
-        corpo_md,
-        extensions=["extra", "tables", "fenced_code", "sane_lists", "toc"],
-        output_format="html5",
-    )
-    corpo = renderizar_mermaid(corpo)
+        # O titulo H1 do markdown vira a capa, entao removemos a primeira linha H1.
+        linhas = texto.splitlines()
+        if linhas and linhas[0].startswith("# "):
+            linhas = linhas[1:]
+        corpo_md = "\n".join(linhas).lstrip()
 
-    HTML.write_text(
-        f"""<!DOCTYPE html>
+        corpo = markdown.markdown(
+            corpo_md,
+            extensions=["extra", "tables", "fenced_code", "sane_lists", "toc"],
+            output_format="html5",
+        )
+        corpo = renderizar_mermaid(corpo)
+
+        HTML.write_text(
+            f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -317,13 +328,14 @@ def main() -> int:
 </body>
 </html>
 """,
-        encoding="utf-8",
-    )
-    gerar_pdf(HTML, PDF)
+            encoding="utf-8",
+        )
+        gerar_pdf(HTML, PDF)
 
-    dados = DADOS_TXT.read_text(encoding="utf-8-sig")
-    DADOS_HTML.write_text(
-        f"""<!DOCTYPE html>
+    if gerar_dados:
+        dados = DADOS_TXT.read_text(encoding="utf-8-sig")
+        DADOS_HTML.write_text(
+            f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -338,9 +350,9 @@ def main() -> int:
 </body>
 </html>
 """,
-        encoding="utf-8",
-    )
-    gerar_pdf(DADOS_HTML, DADOS_PDF)
+            encoding="utf-8",
+        )
+        gerar_pdf(DADOS_HTML, DADOS_PDF)
     return 0
 
 
