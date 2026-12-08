@@ -137,11 +137,16 @@ Write-Host ''
 Invoke-Kubectl @('-n', $namespace, 'get', 'pods', '-o', 'wide') | Write-Host
 Invoke-Kubectl @('-n', $namespace, 'get', 'svc', '-o', 'wide') | Write-Host
 
-$ip = Invoke-Kubectl @('get', 'nodes', '-o', 'jsonpath={.items[0].status.addresses[?(@.type=="ExternalIP")].address}')
+$ip = $PublicIp
 if (-not $ip) {
-    $ip = (Invoke-Kubectl @('get', 'nodes', '-o', 'jsonpath={.items[0].status.addresses[?(@.type=="InternalIP")].address}'))
+    $noJson = Invoke-Kubectl @('get', 'nodes', '-o', 'json')
+    $enderecos = ($noJson | ConvertFrom-Json).items[0].status.addresses
+    $ip = ($enderecos | Where-Object { $_.type -eq 'ExternalIP' } | Select-Object -First 1).address
+    if (-not $ip) {
+        $ip = ($enderecos | Where-Object { $_.type -eq 'InternalIP' } | Select-Object -First 1).address
+    }
 }
-if ($PublicIp) { $ip = $PublicIp }
+if (-not $ip) { Write-Warning 'nao foi possivel determinar o IP do no; use -PublicIp <ip>' }
 Write-Host ''
 Write-Host 'Endpoints:'
 Write-Host "  API (auth):   http://$ip/api/auth"
